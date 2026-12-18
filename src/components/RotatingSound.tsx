@@ -88,7 +88,7 @@ const RotatingSound: React.FC = () => {
             console.error('Erreur lors du chargement du fichier audio:', error);
             return;
           }
-        } else if (currentTrack.type === 'melody' && currentTrack.notes && currentTrack.durations && currentTrack.tempo) {
+        } else if (currentTrack.type === 'melody' && currentTrack.notes && (currentTrack.durations || currentTrack.noteDuration) && currentTrack.tempo) {
           // Jouer la mélodie synthétisée avec drums
           Tone.Transport.bpm.value = currentTrack.tempo;
           
