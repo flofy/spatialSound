@@ -91,12 +91,14 @@ const RotatingSound: React.FC = () => {
         } else if (currentTrack.type === 'melody' && currentTrack.notes && (currentTrack.durations || currentTrack.noteDuration) && currentTrack.tempo) {
           // Jouer la mélodie synthétisée avec drums
           Tone.Transport.bpm.value = currentTrack.tempo;
+          synthRef.current?.set({ oscillator: { type: currentTrack.oscillatorType ?? 'sine' } });
           
           let noteIndex = 0;
           patternRef.current = new Tone.Pattern((time: number, note: string) => {
             synthRef.current?.triggerAttackRelease(note, currentTrack.durations?.[noteIndex] ?? currentTrack.noteDuration ?? '4n', time);
             noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
           }, currentTrack.notes, 'up');
+          patternRef.current.interval = currentTrack.patternInterval ?? '4n';
           
           // Ajouter les drums si disponibles
           if (currentTrack.drums && currentTrack.drumDurations) {
@@ -107,6 +109,7 @@ const RotatingSound: React.FC = () => {
               }
               drumIndex = (drumIndex + 1) % currentTrack.drums!.length;
             }, currentTrack.drums, 'up');
+            drumPatternRef.current.interval = currentTrack.patternInterval ?? '4n';
             
             drumPatternRef.current.start(0);
           }
@@ -226,15 +229,17 @@ const RotatingSound: React.FC = () => {
       } catch (error) {
         console.error('Erreur lors du chargement du fichier audio:', error);
       }
-    } else if (currentTrack.type === 'melody' && currentTrack.notes && currentTrack.durations && currentTrack.tempo) {
+    } else if (currentTrack.type === 'melody' && currentTrack.notes && (currentTrack.durations || currentTrack.noteDuration) && currentTrack.tempo) {
       // Jouer la nouvelle mélodie
       Tone.Transport.bpm.value = currentTrack.tempo;
+      synthRef.current?.set({ oscillator: { type: currentTrack.oscillatorType ?? 'sine' } });
       
       let noteIndex = 0;
       patternRef.current = new Tone.Pattern((time: number, note: string) => {
         synthRef.current?.triggerAttackRelease(note, currentTrack.durations?.[noteIndex] ?? currentTrack.noteDuration ?? '4n', time);
         noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
       }, currentTrack.notes, 'up');
+      patternRef.current.interval = currentTrack.patternInterval ?? '4n';
       
       // Ajouter les drums si disponibles
       if (currentTrack.drums && currentTrack.drumDurations) {
@@ -245,6 +250,7 @@ const RotatingSound: React.FC = () => {
           }
           drumIndex = (drumIndex + 1) % currentTrack.drums!.length;
         }, currentTrack.drums, 'up');
+        drumPatternRef.current.interval = currentTrack.patternInterval ?? '4n';
         
         drumPatternRef.current.start(0);
       }
