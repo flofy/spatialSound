@@ -94,7 +94,7 @@ const RotatingSound: React.FC = () => {
           
           let noteIndex = 0;
           patternRef.current = new Tone.Pattern((time: number, note: string) => {
-            synthRef.current?.triggerAttackRelease(note, currentTrack.durations![noteIndex], time);
+            synthRef.current?.triggerAttackRelease(note, currentTrack.durations?.[noteIndex] ?? currentTrack.noteDuration ?? '4n', time);
             noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
           }, currentTrack.notes, 'up');
           
@@ -232,7 +232,7 @@ const RotatingSound: React.FC = () => {
       
       let noteIndex = 0;
       patternRef.current = new Tone.Pattern((time: number, note: string) => {
-        synthRef.current?.triggerAttackRelease(note, currentTrack.durations![noteIndex], time);
+        synthRef.current?.triggerAttackRelease(note, currentTrack.durations?.[noteIndex] ?? currentTrack.noteDuration ?? '4n', time);
         noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
       }, currentTrack.notes, 'up');
       
