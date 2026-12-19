@@ -44,6 +44,18 @@ const powerEurodanceDrums = Array.from({ length: 64 }, (_, beat) => {
   return beat % 4 === 0 ? 'C1' : '';
 });
 
+const powerEurodanceLead = [
+  ...Array(8).fill(''),
+  'A4', 'C5', 'E5', 'C5', 'A4', 'C5', 'E5', 'G5',
+  'A5', 'G5', 'E5', 'C5', 'E5', 'G5', 'A5', 'G5',
+  ...repeatPattern([
+    'A4', 'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'C5',
+    'D5', 'F5', 'A5', 'F5', 'G5', 'B5', 'A5', 'G5'
+  ], 2),
+  'A5', 'G5', 'E5', 'C5', 'A4', 'C5', 'E5', 'G5',
+  'A5', '', 'G5', '', 'E5', '', 'A4', ''
+];
+
 export const melodies: Record<MelodyKey, AudioTrack> = {
   naive: {
     name: "Naive Melody",
@@ -83,6 +95,24 @@ export const melodies: Record<MelodyKey, AudioTrack> = {
     patternInterval: '4n',
     noteDuration: '8n',
     notes: powerEurodanceMelody,
+    bassNotes: powerEurodanceBass,
+    bassInterval: '8n',
+    bassNoteDuration: '8n',
+    chordNotes: powerEurodanceChords,
+    chordInterval: '2n',
+    chordDuration: '8n',
+    drums: powerEurodanceDrums,
+    drumDurations: Array(64).fill('8n')
+  },
+  powerEurodance: {
+    name: "POWER · EURODANCE",
+    type: 'melody',
+    tempo: 132,
+    oscillatorType: 'sawtooth',
+    envelopePreset: 'dance',
+    patternInterval: '4n',
+    noteDuration: '8n',
+    notes: powerEurodanceLead,
     bassNotes: powerEurodanceBass,
     bassInterval: '8n',
     bassNoteDuration: '8n',
