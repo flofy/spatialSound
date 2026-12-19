@@ -21,10 +21,14 @@ export interface AudioTrack {
   oscillatorType?: 'sine' | 'square';
   patternInterval?: string;
   noteDuration?: string;
+  envelopePreset?: 'chip';
+  bassNotes?: string[];
+  bassInterval?: string;
+  bassNoteDuration?: string;
   audioUrl?: string;
 }
 
-export type MelodyKey = 'naive' | 'power8bit' | 'son3d';
+export type MelodyKey = 'naive' | 'power8bit' | 'power8bitV2' | 'son3d';
 
 export interface AudioState {
   isPlaying: boolean;
