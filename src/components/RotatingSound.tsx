@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as Tone from 'tone';
-import { Position, MelodyKey } from '../types';
+import { Position, MelodyKey, AudioTrack } from '../types';
 import { melodies } from '../data/melodies';
 import { useSpatialAudio } from '../hooks/useSpatialAudio';
 import { useAutoRotation } from '../hooks/useAutoRotation';
@@ -20,7 +20,7 @@ const RotatingSound: React.FC = () => {
   
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const { synthRef, drumRef, patternRef, drumPatternRef, playerRef, updatePannerPosition, updateVolumeByDistance } = useSpatialAudio(volume);
+  const { synthRef, drumRef, bassRef, patternRef, drumPatternRef, bassPatternRef, chordPatternRef, playerRef, updatePannerPosition, updateVolumeByDistance } = useSpatialAudio(volume);
 
   const handlePositionUpdate = (newPosition: Position) => {
     setPosition(newPosition);
@@ -68,6 +68,80 @@ const RotatingSound: React.FC = () => {
     }
   }, [isDragging, handleMouseMove, handleTouchMove]);
 
+  const startSynthTrack = (currentTrack: AudioTrack) => {
+    if (!currentTrack.notes || !currentTrack.tempo) return;
+
+    Tone.Transport.bpm.value = currentTrack.tempo;
+    synthRef.current?.set({
+      oscillator: { type: currentTrack.oscillatorType ?? 'sine' },
+      envelope: currentTrack.envelopePreset === 'chip'
+        ? { attack: 0.005, decay: 0.08, sustain: 0.2, release: 0.04 }
+        : { attack: 0.3, decay: 0.4, sustain: 0.3, release: 1.2 }
+    });
+
+    let noteIndex = 0;
+    patternRef.current = new Tone.Pattern((time: number, note: string) => {
+      if (note) {
+        synthRef.current?.triggerAttackRelease(
+          note,
+          currentTrack.durations?.[noteIndex] ?? currentTrack.noteDuration ?? '4n',
+          time
+        );
+      }
+      noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
+    }, currentTrack.notes, 'up');
+    patternRef.current.interval = currentTrack.patternInterval ?? '4n';
+    patternRef.current.start(0);
+
+    if (currentTrack.chordNotes?.length) {
+      chordPatternRef.current = new Tone.Pattern((time: number, chord: string[]) => {
+        if (chord.length) {
+          synthRef.current?.triggerAttackRelease(
+            chord,
+            currentTrack.chordDuration ?? '8n',
+            time
+          );
+        }
+      }, currentTrack.chordNotes, 'up');
+      chordPatternRef.current.interval = currentTrack.chordInterval ?? '2n';
+      chordPatternRef.current.start(0);
+    }
+
+    if (currentTrack.bassNotes?.length) {
+      let bassIndex = 0;
+      bassPatternRef.current = new Tone.Pattern((time: number, note: string) => {
+        if (note) {
+          bassRef.current?.triggerAttackRelease(
+            note,
+            currentTrack.bassNoteDuration ?? '8n',
+            time
+          );
+        }
+        bassIndex = (bassIndex + 1) % currentTrack.bassNotes!.length;
+      }, currentTrack.bassNotes, 'up');
+      bassPatternRef.current.interval = currentTrack.bassInterval ?? '8n';
+      bassPatternRef.current.start(0);
+    }
+
+    if (currentTrack.drums && currentTrack.drumDurations) {
+      let drumIndex = 0;
+      drumPatternRef.current = new Tone.Pattern((time: number, drum: string) => {
+        if (drum) {
+          drumRef.current?.triggerAttackRelease(
+            drum,
+            currentTrack.drumDurations![drumIndex],
+            time
+          );
+        }
+        drumIndex = (drumIndex + 1) % currentTrack.drums!.length;
+      }, currentTrack.drums, 'up');
+      drumPatternRef.current.interval = currentTrack.drumInterval ?? '4n';
+      drumPatternRef.current.start(0);
+    }
+
+    Tone.Transport.start();
+  };
+
   const togglePlay = async () => {
     if (!isPlaying) {
       await Tone.start();
@@ -88,31 +162,8 @@ const RotatingSound: React.FC = () => {
             console.error('Erreur lors du chargement du fichier audio:', error);
             return;
           }
-        } else if (currentTrack.type === 'melody' && currentTrack.notes && currentTrack.durations && currentTrack.tempo) {
-          // Jouer la mélodie synthétisée avec drums
-          Tone.Transport.bpm.value = currentTrack.tempo;
-          
-          let noteIndex = 0;
-          patternRef.current = new Tone.Pattern((time: number, note: string) => {
-            synthRef.current?.triggerAttackRelease(note, currentTrack.durations![noteIndex], time);
-            noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
-          }, currentTrack.notes, 'up');
-          
-          // Ajouter les drums si disponibles
-          if (currentTrack.drums && currentTrack.drumDurations) {
-            let drumIndex = 0;
-            drumPatternRef.current = new Tone.Pattern((time: number, drum: string) => {
-              if (drum && drum !== '') { // Ne jouer que si ce n'est pas une note vide
-                drumRef.current?.triggerAttackRelease(drum, currentTrack.drumDurations![drumIndex], time);
-              }
-              drumIndex = (drumIndex + 1) % currentTrack.drums!.length;
-            }, currentTrack.drums, 'up');
-            
-            drumPatternRef.current.start(0);
-          }
-          
-          patternRef.current.start(0);
-          Tone.Transport.start();
+        } else if (currentTrack.type === 'melody') {
+          startSynthTrack(currentTrack);
         }
       }
       
@@ -133,8 +184,20 @@ const RotatingSound: React.FC = () => {
           if (drumPatternRef.current) {
             drumPatternRef.current.stop();
             drumPatternRef.current.dispose();
+            drumPatternRef.current = null;
+          }
+          if (chordPatternRef.current) {
+            chordPatternRef.current.stop();
+            chordPatternRef.current.dispose();
+            chordPatternRef.current = null;
+          }
+          if (bassPatternRef.current) {
+            bassPatternRef.current.stop();
+            bassPatternRef.current.dispose();
+            bassPatternRef.current = null;
           }
           Tone.Transport.stop();
+          Tone.Transport.position = 0;
         }
       }
       setIsPlaying(false);
@@ -204,6 +267,18 @@ const RotatingSound: React.FC = () => {
       drumPatternRef.current.dispose();
       drumPatternRef.current = null;
     }
+    if (chordPatternRef.current) {
+      chordPatternRef.current.stop();
+      chordPatternRef.current.dispose();
+      chordPatternRef.current = null;
+    }
+    if (bassPatternRef.current) {
+      bassPatternRef.current.stop();
+      bassPatternRef.current.dispose();
+      bassPatternRef.current = null;
+    }
+    Tone.Transport.stop();
+    Tone.Transport.position = 0;
     // Arrêter le player audio
     if (playerRef.current?.state === 'started') {
       playerRef.current.stop();
@@ -226,30 +301,8 @@ const RotatingSound: React.FC = () => {
       } catch (error) {
         console.error('Erreur lors du chargement du fichier audio:', error);
       }
-    } else if (currentTrack.type === 'melody' && currentTrack.notes && currentTrack.durations && currentTrack.tempo) {
-      // Jouer la nouvelle mélodie
-      Tone.Transport.bpm.value = currentTrack.tempo;
-      
-      let noteIndex = 0;
-      patternRef.current = new Tone.Pattern((time: number, note: string) => {
-        synthRef.current?.triggerAttackRelease(note, currentTrack.durations![noteIndex], time);
-        noteIndex = (noteIndex + 1) % currentTrack.notes!.length;
-      }, currentTrack.notes, 'up');
-      
-      // Ajouter les drums si disponibles
-      if (currentTrack.drums && currentTrack.drumDurations) {
-        let drumIndex = 0;
-        drumPatternRef.current = new Tone.Pattern((time: number, drum: string) => {
-          if (drum && drum !== '') {
-            drumRef.current?.triggerAttackRelease(drum, currentTrack.drumDurations![drumIndex], time);
-          }
-          drumIndex = (drumIndex + 1) % currentTrack.drums!.length;
-        }, currentTrack.drums, 'up');
-        
-        drumPatternRef.current.start(0);
-      }
-      
-      patternRef.current.start(0);
+    } else if (currentTrack.type === 'melody') {
+      startSynthTrack(currentTrack);
     }
   };
 

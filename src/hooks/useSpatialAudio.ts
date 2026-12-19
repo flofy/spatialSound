@@ -6,8 +6,11 @@ export const useSpatialAudio = (volume: number) => {
   const pannerRef = useRef<Tone.Panner3D | null>(null);
   const synthRef = useRef<Tone.PolySynth | null>(null);
   const drumRef = useRef<Tone.MembraneSynth | null>(null);
+  const bassRef = useRef<Tone.MonoSynth | null>(null);
   const patternRef = useRef<Tone.Pattern<string> | null>(null);
   const drumPatternRef = useRef<Tone.Pattern<string> | null>(null);
+  const bassPatternRef = useRef<Tone.Pattern<string> | null>(null);
+  const chordPatternRef = useRef<Tone.Pattern<string[]> | null>(null);
   const playerRef = useRef<Tone.Player | null>(null);
 
   useEffect(() => {
@@ -27,6 +30,15 @@ export const useSpatialAudio = (volume: number) => {
         release: 1.2
       },
       volume: volume
+    });
+
+    // Basse dédiée pour conserver le grave et l'attaque du groove.
+    bassRef.current = new Tone.MonoSynth({
+      oscillator: { type: 'sawtooth' },
+      filter: { Q: 1, type: 'lowpass', rolloff: -24 },
+      filterEnvelope: { baseFrequency: 110, octaves: 1 },
+      envelope: { attack: 0.005, decay: 0.18, sustain: 0.35, release: 0.08 },
+      volume: volume - 7
     });
 
     // Percussions
@@ -60,12 +72,14 @@ export const useSpatialAudio = (volume: number) => {
     // Connexions audio
     synthRef.current.connect(pannerRef.current);
     drumRef.current.connect(pannerRef.current);
+    bassRef.current.connect(pannerRef.current);
     playerRef.current.connect(pannerRef.current);
     pannerRef.current.connect(reverb);
 
     return () => {
       if (synthRef.current) synthRef.current.dispose();
       if (drumRef.current) drumRef.current.dispose();
+      if (bassRef.current) bassRef.current.dispose();
       if (pannerRef.current) pannerRef.current.dispose();
       if (playerRef.current) playerRef.current.dispose();
       if (reverb) reverb.dispose();
@@ -78,6 +92,9 @@ export const useSpatialAudio = (volume: number) => {
     }
     if (drumRef.current) {
       drumRef.current.volume.value = volume - 5;
+    }
+    if (bassRef.current) {
+      bassRef.current.volume.value = volume - 7;
     }
     if (playerRef.current) {
       playerRef.current.volume.value = volume;
@@ -124,6 +141,9 @@ export const useSpatialAudio = (volume: number) => {
     if (drumRef.current) {
       drumRef.current.volume.rampTo(finalVolume - 5, 0.1);
     }
+    if (bassRef.current) {
+      bassRef.current.volume.rampTo(finalVolume - 7, 0.1);
+    }
     if (playerRef.current) {
       playerRef.current.volume.rampTo(finalVolume, 0.1);
     }
@@ -132,8 +152,11 @@ export const useSpatialAudio = (volume: number) => {
   return {
     synthRef,
     drumRef,
+    bassRef,
     patternRef,
     drumPatternRef,
+    bassPatternRef,
+    chordPatternRef,
     playerRef,
     updatePannerPosition,
     updateVolumeByDistance

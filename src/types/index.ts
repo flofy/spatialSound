@@ -17,11 +17,22 @@ export interface AudioTrack {
   durations?: string[];
   drums?: string[];
   drumDurations?: string[];
+  drumInterval?: string;
   tempo?: number;
+  oscillatorType?: 'sine' | 'square';
+  patternInterval?: string;
+  noteDuration?: string;
+  envelopePreset?: 'chip';
+  bassNotes?: string[];
+  bassInterval?: string;
+  bassNoteDuration?: string;
+  chordNotes?: string[][];
+  chordInterval?: string;
+  chordDuration?: string;
   audioUrl?: string;
 }
 
-export type MelodyKey = 'naive' | 'son3d';
+export type MelodyKey = 'naive' | 'power8bit' | 'power8bitV2' | 'son3d';
 
 export interface AudioState {
   isPlaying: boolean;
