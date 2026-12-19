@@ -19,10 +19,10 @@ export interface AudioTrack {
   drumDurations?: string[];
   drumInterval?: string;
   tempo?: number;
-  oscillatorType?: 'sine' | 'square';
+  oscillatorType?: 'sine' | 'square' | 'sawtooth';
   patternInterval?: string;
   noteDuration?: string;
-  envelopePreset?: 'chip';
+  envelopePreset?: 'chip' | 'dance';
   bassNotes?: string[];
   bassInterval?: string;
   bassNoteDuration?: string;
@@ -32,7 +32,7 @@ export interface AudioTrack {
   audioUrl?: string;
 }
 
-export type MelodyKey = 'naive' | 'power8bit' | 'power8bitV2' | 'son3d';
+export type MelodyKey = 'naive' | 'power8bit' | 'power8bitV2' | 'powerEurodance' | 'son3d';
 
 export interface AudioState {
   isPlaying: boolean;
