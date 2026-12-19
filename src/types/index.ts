@@ -17,6 +17,7 @@ export interface AudioTrack {
   durations?: string[];
   drums?: string[];
   drumDurations?: string[];
+  drumInterval?: string;
   tempo?: number;
   oscillatorType?: 'sine' | 'square';
   patternInterval?: string;
