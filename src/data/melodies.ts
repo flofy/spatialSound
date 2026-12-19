@@ -24,6 +24,16 @@ const powerEurodanceBass = [
   ...repeatPattern(['A2', '', 'A2', '', 'G2', '', 'E2', ''], 4)
 ];
 
+const powerEurodanceChords = [
+  ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
+  ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
+  ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
+  ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
+  ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
+  ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
+  ['A3', 'C4', 'E4'], [], ['G3', 'B3', 'D4'], []
+];
+
 const powerEurodanceDrums = Array.from({ length: 64 }, (_, beat) => {
   if (beat < 8) return beat % 4 === 0 ? 'C1' : '';
   if (beat < 16) return beat % 2 === 0 ? 'C1' : 'G1';
@@ -73,6 +83,9 @@ export const melodies: Record<MelodyKey, AudioTrack> = {
     bassNotes: powerEurodanceBass,
     bassInterval: '8n',
     bassNoteDuration: '8n',
+    chordNotes: powerEurodanceChords,
+    chordInterval: '2n',
+    chordDuration: '8n',
     drums: powerEurodanceDrums,
     drumDurations: Array(64).fill('8n')
   },
