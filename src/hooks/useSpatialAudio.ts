@@ -10,6 +10,7 @@ export const useSpatialAudio = (volume: number) => {
   const patternRef = useRef<Tone.Pattern<string> | null>(null);
   const drumPatternRef = useRef<Tone.Pattern<string> | null>(null);
   const bassPatternRef = useRef<Tone.Pattern<string> | null>(null);
+  const chordPatternRef = useRef<Tone.Pattern<string[]> | null>(null);
   const playerRef = useRef<Tone.Player | null>(null);
 
   useEffect(() => {
@@ -155,6 +156,7 @@ export const useSpatialAudio = (volume: number) => {
     patternRef,
     drumPatternRef,
     bassPatternRef,
+    chordPatternRef,
     playerRef,
     updatePannerPosition,
     updateVolumeByDistance
