@@ -26,6 +26,9 @@ export interface AudioTrack {
   bassNotes?: string[];
   bassInterval?: string;
   bassNoteDuration?: string;
+  chordNotes?: string[][];
+  chordInterval?: string;
+  chordDuration?: string;
   audioUrl?: string;
 }
 
