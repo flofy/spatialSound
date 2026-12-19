@@ -76,7 +76,9 @@ const RotatingSound: React.FC = () => {
       oscillator: { type: currentTrack.oscillatorType ?? 'sine' },
       envelope: currentTrack.envelopePreset === 'chip'
         ? { attack: 0.005, decay: 0.08, sustain: 0.2, release: 0.04 }
-        : { attack: 0.3, decay: 0.4, sustain: 0.3, release: 1.2 }
+        : currentTrack.envelopePreset === 'dance'
+          ? { attack: 0.008, decay: 0.16, sustain: 0.45, release: 0.12 }
+          : { attack: 0.3, decay: 0.4, sustain: 0.3, release: 1.2 }
     });
 
     let noteIndex = 0;
