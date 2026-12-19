@@ -10,10 +10,10 @@ const powerEurodanceRiff = [
 
 const powerEurodanceMelody = [
   ...Array(8).fill(''),
-  'A4', 'E5', 'C5', 'E5', 'A4', 'E5', 'G5', 'E5',
+  'A4', '', 'A4', '', 'C5', 'E5', 'G5', 'A5',
+  'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'C5', 'E5',
   ...powerEurodanceRiff,
   ...powerEurodanceRiff,
-  ...powerEurodanceRiff.slice(0, 8),
   'A4', '', 'E5', '', 'G5', '', 'E5', 'A4'
 ];
 
@@ -24,14 +24,17 @@ const powerEurodanceBass = [
   ...repeatPattern(['A2', '', 'A2', '', 'G2', '', 'E2', ''], 4)
 ];
 
-const powerEurodanceChords = [
+const powerEurodanceChords: string[][] = [
+  ...Array(4).fill([]),
   ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
   ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
-  ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
-  ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
-  ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
-  ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4'],
-  ['A3', 'C4', 'E4'], [], ['G3', 'B3', 'D4'], []
+  ...repeatPattern([
+    ['A3', 'C4', 'E4'], ['A3', 'C4', 'E4'],
+    ['F3', 'A3', 'C4'], ['G3', 'B3', 'D4']
+  ], 4),
+  ...repeatPattern([
+    ['A3', 'C4', 'E4'], [], ['G3', 'B3', 'D4'], []
+  ], 2)
 ];
 
 const powerEurodanceDrums = Array.from({ length: 64 }, (_, beat) => {
