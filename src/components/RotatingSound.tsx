@@ -20,7 +20,7 @@ const RotatingSound: React.FC = () => {
   
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const { synthRef, drumRef, bassRef, patternRef, drumPatternRef, bassPatternRef, playerRef, updatePannerPosition, updateVolumeByDistance } = useSpatialAudio(volume);
+  const { synthRef, drumRef, bassRef, patternRef, drumPatternRef, bassPatternRef, chordPatternRef, playerRef, updatePannerPosition, updateVolumeByDistance } = useSpatialAudio(volume);
 
   const handlePositionUpdate = (newPosition: Position) => {
     setPosition(newPosition);
@@ -92,6 +92,20 @@ const RotatingSound: React.FC = () => {
     }, currentTrack.notes, 'up');
     patternRef.current.interval = currentTrack.patternInterval ?? '4n';
     patternRef.current.start(0);
+
+    if (currentTrack.chordNotes?.length) {
+      chordPatternRef.current = new Tone.Pattern((time: number, chord: string[]) => {
+        if (chord.length) {
+          synthRef.current?.triggerAttackRelease(
+            chord,
+            currentTrack.chordDuration ?? '8n',
+            time
+          );
+        }
+      }, currentTrack.chordNotes, 'up');
+      chordPatternRef.current.interval = currentTrack.chordInterval ?? '2n';
+      chordPatternRef.current.start(0);
+    }
 
     if (currentTrack.bassNotes?.length) {
       let bassIndex = 0;
@@ -172,6 +186,11 @@ const RotatingSound: React.FC = () => {
             drumPatternRef.current.dispose();
             drumPatternRef.current = null;
           }
+          if (chordPatternRef.current) {
+            chordPatternRef.current.stop();
+            chordPatternRef.current.dispose();
+            chordPatternRef.current = null;
+          }
           if (bassPatternRef.current) {
             bassPatternRef.current.stop();
             bassPatternRef.current.dispose();
@@ -247,6 +266,11 @@ const RotatingSound: React.FC = () => {
       drumPatternRef.current.stop();
       drumPatternRef.current.dispose();
       drumPatternRef.current = null;
+    }
+    if (chordPatternRef.current) {
+      chordPatternRef.current.stop();
+      chordPatternRef.current.dispose();
+      chordPatternRef.current = null;
     }
     if (bassPatternRef.current) {
       bassPatternRef.current.stop();
